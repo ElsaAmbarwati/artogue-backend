@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  platforms       Platform[]
+  assetCategories AssetCategory[]
+  portfolios      Portfolio[]
+
+  @@map("users")
+}
+
+model Platform {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  name      String
+  createdAt DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolios Portfolio[]
+
+  @@unique([userId, name])
+  @@map("platforms")
+}
+
+model AssetCategory {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  name      String
+  createdAt DateTime @default(now())
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portfolios Portfolio[]
+
+  @@unique([userId, name])
+  @@map("asset_categories")
+}
+
+model Portfolio {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  platformId      Int
+  assetCategoryId Int
+  balance         BigInt   @default(0)
+  updatedAt       DateTime @updatedAt
+
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  platform      Platform      @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  assetCategory AssetCategory @relation(fields: [assetCategoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, platformId, assetCategoryId])
+  @@map("portfolios")
+}
